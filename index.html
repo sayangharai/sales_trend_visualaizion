@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SalesPulse | Analytics Dashboard</title>
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f5f7fb;--panel:#fff;--ink:#172033;--muted:#7b8498;--line:#e9edf4;--blue:#5268e8;--blue2:#8292ff;--green:#13a982;--shadow:0 8px 28px rgba(29,43,76,.045)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:'DM Sans',sans-serif}button,input,select{font:inherit}.app{display:flex;min-height:100vh}.sidebar{width:248px;background:#111a2e;color:#dce3f4;padding:27px 18px;display:flex;flex-direction:column;flex-shrink:0}.brand{display:flex;align-items:center;gap:11px;padding:0 10px 35px;font:800 20px Manrope}.brandmark{height:34px;width:34px;border-radius:11px;background:linear-gradient(135deg,#8292ff,#5368e8);display:grid;place-items:center;color:white;font-size:18px}.navlabel{font-size:10px;color:#77839d;font-weight:700;letter-spacing:1.6px;padding:0 12px 12px}.nav{display:flex;align-items:center;gap:13px;padding:12px;border-radius:10px;color:#9da9c0;font-size:13px;margin-bottom:5px}.nav.active{background:#263454;color:white}.nav .ico{font-size:17px;width:18px;text-align:center}.sidebar-bottom{margin-top:auto;padding:15px 12px;color:#8692aa;font-size:11px;line-height:1.7;border-top:1px solid #29334a}.main{flex:1;min-width:0;padding:30px 38px 45px;max-width:1600px;margin:auto}.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:28px}.eyebrow{font-size:11px;color:var(--muted);font-weight:700;letter-spacing:1.5px;text-transform:uppercase}.topbar h1{font:800 26px Manrope;margin:5px 0 0;letter-spacing:-.8px}.top-actions{display:flex;align-items:center;gap:12px}.datepill,.uploadbtn{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 14px;color:#4b556b;font-size:12px}.uploadbtn{background:var(--blue);color:white;border:0;font-weight:700;cursor:pointer}.uploadbtn:hover{background:#4055d0}.profile{width:37px;height:37px;border-radius:50%;background:#e8eaff;color:#5268e8;display:grid;place-items:center;font-weight:800}.filters{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:19px}.filters label{font-size:11px;color:var(--muted);font-weight:700}.filters select,.filters input{background:white;border:1px solid var(--line);border-radius:9px;padding:9px 12px;color:#475168;font-size:12px;outline:none}.filtergroup{display:flex;align-items:center;gap:8px}.filter-note{margin-left:auto;font-size:11px;color:var(--muted)}.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px;margin-bottom:17px}.metric,.panel{background:var(--panel);border:1px solid #edf0f5;border-radius:15px;box-shadow:var(--shadow)}.metric{padding:19px 20px}.metric-head{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:12px;font-weight:600}.metric-icon{width:32px;height:32px;display:grid;place-items:center;border-radius:10px;background:#f0f2ff;color:var(--blue);font-size:16px}.metric-value{font:800 25px Manrope;letter-spacing:-.8px;margin:13px 0 6px}.metric-foot{font-size:11px;color:var(--muted)}.positive{color:var(--green);font-weight:700}.charts{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(280px,1fr);gap:16px;margin-bottom:16px}.panel{padding:20px 21px;min-width:0}.panel-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px}.panel h2{font:800 14px Manrope;margin:0 0 5px}.sub{font-size:11px;color:var(--muted)}.legenddot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--blue);margin-right:6px}.chart{height:280px;width:100%}.bottomgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}.tablepanel{padding:20px 21px}.tablewrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:12px;text-align:left}th{color:#929bad;font-size:10px;letter-spacing:.7px;text-transform:uppercase;font-weight:700;padding:13px 8px;border-bottom:1px solid var(--line)}td{padding:13px 8px;border-bottom:1px solid #f0f2f6;color:#475168}tr:last-child td{border:0}.product{display:flex;align-items:center;gap:9px;font-weight:700;color:#273147}.producticon{width:29px;height:29px;border-radius:8px;background:#f0f2ff;display:grid;place-items:center}.barline{height:5px;background:#edf0f8;border-radius:9px;margin-top:6px;min-width:80px}.barfill{height:5px;border-radius:9px;background:var(--blue)}.badge{padding:5px 8px;border-radius:20px;background:#e9f8f2;color:#15946e;font-size:10px;font-weight:700}.footer{text-align:center;color:#a1a9b8;font-size:10px;padding:15px}.empty{padding:40px;text-align:center;color:var(--muted)}
+.entry-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;align-items:end}
+.entry-grid label{font-size:11px;color:#68738a;font-weight:700;display:flex;flex-direction:column;gap:7px}
+.entry-grid input,.entry-grid select{width:100%;padding:10px 11px;border:1px solid #e5e9f1;border-radius:9px;background:#fbfcfe;color:#263147;font-size:12px;outline:none}
+.entry-grid input:focus,.entry-grid select:focus{border-color:#8292ff;box-shadow:0 0 0 3px rgba(82,104,232,.1)}
+.entry-total{background:#f0f2ff;border-radius:9px;padding:8px 12px;display:flex;flex-direction:column;gap:4px;min-height:56px;justify-content:center}
+.entry-total span{font-size:10px;color:#6d78a0}.entry-total strong{font:800 17px Manrope;color:#5268e8}
+.submit-sale{min-height:56px}.form-message{font-size:11px;color:#15946e;align-self:center}
+@media(max-width:1050px){.entry-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.entry-grid{grid-template-columns:1fr}}
+@media(max-width:1050px){.sidebar{width:205px}.main{padding:25px 22px}.metrics{grid-template-columns:repeat(2,1fr)}}@media(max-width:760px){.sidebar{width:62px;padding:20px 9px}.brand{padding:0 4px 30px}.brandname,.navlabel,.nav span:last-child,.sidebar-bottom{display:none}.nav{justify-content:center;padding:13px 4px}.main{padding:20px 14px}.topbar{align-items:flex-start}.topbar h1{font-size:21px}.top-actions .datepill{display:none}.charts,.bottomgrid{grid-template-columns:1fr}.metrics{gap:9px}.metric{padding:14px}.metric-value{font-size:20px}.filter-note{display:none}.chart{height:250px}}@media(max-width:420px){.metrics{grid-template-columns:1fr 1fr}.top-actions{gap:7px}.uploadbtn{padding:9px;font-size:11px}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+ <div class="brand"><div class="brandmark">↗</div><span class="brandname">SalesPulse</span></div>
+ <div class="navlabel">WORKSPACE</div>
+ <div class="nav active"><span class="ico">▦</span><span>Overview</span></div>
+ <div class="nav"><span class="ico">⌁</span><span>Sales Analytics</span></div>
+ <div class="nav"><span class="ico">▤</span><span>Products</span></div>
+ <div class="nav"><span class="ico">◎</span><span>Regions</span></div>
+ <div class="nav"><span class="ico">⇩</span><span>Reports</span></div>
+ <div class="sidebar-bottom">SALES ANALYTICS PLATFORM<br>Demo dashboard · Sample data<br>© 2026 SalesPulse</div>
+</aside>
+<main class="main">
+ <header class="topbar">
+  <div><div class="eyebrow">MONDAY, DECEMBER 02, 2026</div><h1>Sales overview</h1></div>
+  <div class="top-actions"><div class="datepill">◷ &nbsp; Last 12 months</div><label class="uploadbtn" for="csvFile">＋ Upload CSV</label><input id="csvFile" type="file" accept=".csv" hidden><div class="profile">SP</div></div>
+ </header>
+ <section class="filters">
+  <div class="filtergroup"><label for="period">PERIOD</label><select id="period"><option value="all">All time</option><option value="12">Last 12 months</option><option value="6">Last 6 months</option><option value="3">Last 3 months</option></select></div>
+  <div class="filtergroup"><label for="region">REGION</label><select id="region"><option value="all">All regions</option></select></div>
+  <div class="filtergroup"><label for="category">CATEGORY</label><select id="category"><option value="all">All categories</option></select></div>
+  <div class="filtergroup"><label for="granularity">TREND</label><select id="granularity"><option value="month">Monthly</option><option value="week">Weekly</option><option value="day">Daily</option></select></div>
+  <div class="filter-note" id="recordCount">Showing sample sales data</div>
+ </section>
+
+ <section class="panel" style="margin-bottom:17px">
+  <div class="panel-head"><div><h2>＋ Add a sales record</h2><div class="sub">Enter transaction details to update the dashboard instantly</div></div><span class="badge">Manual entry</span></div>
+  <form id="salesForm" class="entry-grid">
+   <label>Sale date<input id="saleDate" type="date" required></label>
+   <label>Product name<input id="saleProduct" type="text" placeholder="e.g. Laptop" required></label>
+   <label>Category<select id="saleCategory" required><option>Electronics</option><option>Accessories</option><option>Furniture</option><option>Other</option></select></label>
+   <label>Region<select id="saleRegion" required><option>North</option><option>South</option><option>East</option><option>West</option><option>Central</option></select></label>
+   <label>Quantity<input id="saleQuantity" type="number" min="1" step="1" value="1" required></label>
+   <label>Unit price (₹)<input id="salePrice" type="number" min="0.01" step="0.01" placeholder="e.g. 2500" required></label>
+   <div class="entry-total"><span>Calculated sales</span><strong id="calculatedSales">₹0</strong></div>
+   <button class="uploadbtn submit-sale" type="submit">Add sale &amp; update dashboard ↗</button>
+   <div id="formMessage" class="form-message" aria-live="polite"></div>
+  </form>
+ </section>
+
+ <section class="metrics">
+  <article class="metric"><div class="metric-head">Total revenue <span class="metric-icon">₹</span></div><div class="metric-value" id="revenue">₹0</div><div class="metric-foot"><span class="positive">↗ Revenue</span> across selected period</div></article>
+  <article class="metric"><div class="metric-head">Total orders <span class="metric-icon">▣</span></div><div class="metric-value" id="orders">0</div><div class="metric-foot">Unique customer orders</div></article>
+  <article class="metric"><div class="metric-head">Units sold <span class="metric-icon">▤</span></div><div class="metric-value" id="units">0</div><div class="metric-foot">Total quantity purchased</div></article>
+  <article class="metric"><div class="metric-head">Average order value <span class="metric-icon">⌁</span></div><div class="metric-value" id="aov">₹0</div><div class="metric-foot">Revenue per order</div></article>
+ </section>
+ <section class="charts">
+  <article class="panel"><div class="panel-head"><div><h2>Revenue over time</h2><div class="sub">Track how your sales are performing</div></div><div class="sub"><span class="legenddot"></span>Revenue</div></div><div id="trendChart" class="chart"></div></article>
+  <article class="panel"><div class="panel-head"><div><h2>Sales by category</h2><div class="sub">Revenue contribution</div></div></div><div id="categoryChart" class="chart"></div></article>
+ </section>
+ <section class="bottomgrid">
+  <article class="panel"><div class="panel-head"><div><h2>Top products</h2><div class="sub">Best performing products by revenue</div></div></div><div id="productChart" class="chart"></div></article>
+  <article class="panel"><div class="panel-head"><div><h2>Regional performance</h2><div class="sub">Revenue across sales regions</div></div></div><div id="regionChart" class="chart"></div></article>
+ </section>
+ <section class="panel tablepanel"><div class="panel-head"><div><h2>Recent transactions</h2><div class="sub">Latest records from your sales dataset</div></div><button class="uploadbtn" id="exportBtn">↓ Export CSV</button></div><div class="tablewrap"><table><thead><tr><th>Order ID</th><th>Date</th><th>Product</th><th>Region</th><th>Units</th><th>Revenue</th><th>Status</th></tr></thead><tbody id="transactions"></tbody></table></div></section>
+ <div class="footer">SalesPulse Analytics · Interactive sales dashboard · Upload your CSV to explore your own data</div>
+</main>
+</div>
+<script>
+const products=[
+ {name:"MacBook Pro",category:"Electronics",price:185000,icon:"💻"},
+ {name:"Smartphone",category:"Electronics",price:42000,icon:"📱"},
+ {name:"Wireless Headphones",category:"Accessories",price:6500,icon:"🎧"},
+ {name:"Smart Watch",category:"Accessories",price:12000,icon:"⌚"},
+ {name:"4K Monitor",category:"Electronics",price:28000,icon:"🖥️"},
+ {name:"Mechanical Keyboard",category:"Accessories",price:4800,icon:"⌨️"}
+];
+const regions=["North","South","East","West","Central"];
+let rows=[];
+function seededRandom(seed){let x=Math.sin(seed)*10000;return x-Math.floor(x)}
+function makeSample(){
+ let a=[],id=1001,start=new Date(2025,0,1),end=new Date(2026,11,1);
+ for(let d=new Date(start);d<=end;d.setDate(d.getDate()+1)){
+  let count=2+Math.floor(seededRandom(id*1.7)*5);
+  for(let j=0;j<count;j++){
+   let p=products[Math.floor(seededRandom(id*2.3+j)*products.length)];
+   let qty=1+Math.floor(seededRandom(id*3.1+j)*5);
+   let seasonal=1+0.16*Math.sin((d.getMonth()+1)/12*Math.PI*2);
+   let sales=Math.round(p.price*qty*seasonal*(.8+seededRandom(id*4.7+j)*.4));
+   a.push({date:new Date(d),id:"SP-"+id,product:p.name,category:p.category,region:regions[Math.floor(seededRandom(id*5.3+j)*5)],quantity:qty,sales});
+   id++;
+  }
+ }
+ return a;
+}
+rows=makeSample();
+const money=n=>"₹"+Math.round(n).toLocaleString("en-IN");
+const num=n=>Math.round(n).toLocaleString("en-IN");
+const layoutBase={paper_bgcolor:"rgba(0,0,0,0)",plot_bgcolor:"rgba(0,0,0,0)",font:{family:"DM Sans, sans-serif",color:"#8790a3",size:10},margin:{l:12,r:12,t:10,b:30},showlegend:false};
+function options(id,values,label){let el=document.getElementById(id),old=el.value;el.innerHTML=`<option value="all">All ${label}</option>`+values.sort().map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join("");if(values.includes(old))el.value=old;}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function update(){
+ let region=document.getElementById("region").value,category=document.getElementById("category").value,period=document.getElementById("period").value;
+ let f=rows.filter(r=>(region==="all"||r.region===region)&&(category==="all"||r.category===category));
+ if(period!=="all"&&f.length){let latest=Math.max(...f.map(r=>r.date.getTime())),cut=new Date(latest);cut.setMonth(cut.getMonth()-Number(period));f=f.filter(r=>r.date>=cut);}
+ document.getElementById("recordCount").textContent=`Showing ${num(f.length)} records`;
+ let rev=f.reduce((s,r)=>s+r.sales,0),orders=new Set(f.map(r=>r.id)).size,units=f.reduce((s,r)=>s+r.quantity,0);
+ document.getElementById("revenue").textContent=money(rev);document.getElementById("orders").textContent=num(orders);document.getElementById("units").textContent=num(units);document.getElementById("aov").textContent=money(orders?rev/orders:0);
+ let gran=document.getElementById("granularity").value,groups={};
+ f.forEach(r=>{let d=new Date(r.date),key=gran==="day"?d.toISOString().slice(0,10):gran==="week"?`${d.getFullYear()}-W${String(Math.ceil((((d-new Date(d.getFullYear(),0,1))/86400000)+new Date(d.getFullYear(),0,1).getDay()+1)/7)).padStart(2,"0")}`:`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}`;groups[key]=(groups[key]||0)+r.sales;});
+ let keys=Object.keys(groups).sort();
+ Plotly.react("trendChart",[{x:keys,y:keys.map(k=>groups[k]),type:"scatter",mode:"lines",line:{color:"#586ce9",width:3,shape:"spline"},fill:"tozeroy",fillcolor:"rgba(88,108,233,.10)",hovertemplate:"%{x}<br>₹%{y:,.0f}<extra></extra>"}],{...layoutBase,xaxis:{showgrid:false,zeroline:false,tickfont:{size:9},nticks:8},yaxis:{gridcolor:"#edf0f6",zeroline:false,tickprefix:"₹",tickformat:"~s"},hovermode:"x unified"},{responsive:true,displayModeBar:false});
+ let cats={};f.forEach(r=>cats[r.category]=(cats[r.category]||0)+r.sales);
+ Plotly.react("categoryChart",[{labels:Object.keys(cats),values:Object.values(cats),type:"pie",hole:.68,textinfo:"percent",marker:{colors:["#586ce9","#18ae8a","#f5ad55","#9b83ed","#e879a8"]},hovertemplate:"%{label}<br>₹%{value:,.0f}<extra></extra>"}],{...layoutBase,showlegend:true,legend:{orientation:"h",y:-.12,font:{size:10}},margin:{l:5,r:5,t:5,b:30}},{responsive:true,displayModeBar:false});
+ let ps={};f.forEach(r=>ps[r.product]=(ps[r.product]||0)+r.sales);let pe=Object.entries(ps).sort((a,b)=>a[1]-b[1]).slice(-6);
+ Plotly.react("productChart",[{x:pe.map(x=>x[1]),y:pe.map(x=>x[0]),type:"bar",orientation:"h",marker:{color:"#586ce9",cornerradius:5},hovertemplate:"%{y}<br>₹%{x:,.0f}<extra></extra>"}],{...layoutBase,margin:{l:120,r:15,t:5,b:25},xaxis:{showgrid:true,gridcolor:"#edf0f6",tickprefix:"₹",tickformat:"~s"},yaxis:{showgrid:false}},{responsive:true,displayModeBar:false});
+ let rs={};f.forEach(r=>rs[r.region]=(rs[r.region]||0)+r.sales);let re=Object.entries(rs).sort((a,b)=>b[1]-a[1]);
+ Plotly.react("regionChart",[{x:re.map(x=>x[0]),y:re.map(x=>x[1]),type:"bar",marker:{color:["#18ae8a","#586ce9","#9b83ed","#f5ad55","#e879a8"]},hovertemplate:"%{x}<br>₹%{y:,.0f}<extra></extra>"}],{...layoutBase,margin:{l:55,r:10,t:5,b:35},xaxis:{showgrid:false},yaxis:{showgrid:true,gridcolor:"#edf0f6",tickprefix:"₹",tickformat:"~s"}},{responsive:true,displayModeBar:false});
+ let latest=[...f].sort((a,b)=>b.date-a.date).slice(0,8);
+ document.getElementById("transactions").innerHTML=latest.map(r=>`<tr><td><b>${esc(r.id)}</b></td><td>${r.date.toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"})}</td><td><div class="product"><span class="producticon">${(products.find(p=>p.name===r.product)||{icon:"📦"}).icon}</span>${esc(r.product)}</div></td><td>${esc(r.region)}</td><td>${r.quantity}</td><td><b>${money(r.sales)}</b></td><td><span class="badge">Completed</span></td></tr>`).join("")||'<tr><td colspan="7" class="empty">No records match your filters.</td></tr>';
+}
+function refreshOptions(){options("region",[...new Set(rows.map(r=>r.region))],"regions");options("category",[...new Set(rows.map(r=>r.category))],"categories");}
+["period","region","category","granularity"].forEach(id=>document.getElementById(id).addEventListener("change",update));
+document.getElementById("csvFile").addEventListener("change",e=>{
+ const file=e.target.files[0];if(!file)return;
+ Papa.parse(file,{header:true,skipEmptyLines:true,complete:res=>{
+  try{
+   let parsed=res.data.map((r,i)=>{
+    const get=(...names)=>{for(let n of names){let k=Object.keys(r).find(x=>x.trim().toLowerCase()===n);if(k)return r[k];}return undefined;};
+    let dt=new Date(get("date","order date")),sales=Number(String(get("sales","revenue","amount")).replace(/[₹$,]/g,""));
+    if(isNaN(dt)||!Number.isFinite(sales))return null;
+    let qty=Number(get("quantity","qty")||1)||1;
+    return {date:dt,id:String(get("order id","order_id")||"CSV-"+(i+1)),product:String(get("product","product name")||"Unspecified"),category:String(get("category")||"Uncategorized"),region:String(get("region","state")||"Unspecified"),quantity:qty,sales};
+   }).filter(Boolean);
+   if(!parsed.length)throw Error("No valid rows. Your CSV needs Date and Sales columns.");
+   rows=parsed;document.getElementById("region").value="all";document.getElementById("category").value="all";refreshOptions();update();alert(`Successfully loaded ${parsed.length} sales records.`);
+  }catch(err){alert(err.message);}
+ }});
+});
+document.getElementById("exportBtn").addEventListener("click",()=>{
+ let region=document.getElementById("region").value,category=document.getElementById("category").value;
+ let f=rows.filter(r=>(region==="all"||r.region===region)&&(category==="all"||r.category===category));
+ let head=["Date","Order ID","Product","Category","Region","Quantity","Sales"];
+ let lines=[head.join(","),...f.map(r=>[r.date.toISOString().slice(0,10),r.id,r.product,r.category,r.region,r.quantity,r.sales].map(v=>`"${String(v).replace(/"/g,'""')}"`).join(","))];
+ let blob=new Blob([lines.join("\n")],{type:"text/csv"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="sales_report.csv";a.click();URL.revokeObjectURL(url);
+});
+
+// Manual sales entry: calculate total before submit and append a new record.
+const dateInput=document.getElementById("saleDate");
+dateInput.value=new Date().toISOString().slice(0,10);
+function updateCalculatedSales(){
+ const q=Number(document.getElementById("saleQuantity").value)||0;
+ const price=Number(document.getElementById("salePrice").value)||0;
+ document.getElementById("calculatedSales").textContent=money(q*price);
+}
+["saleQuantity","salePrice"].forEach(id=>document.getElementById(id).addEventListener("input",updateCalculatedSales));
+document.getElementById("salesForm").addEventListener("submit",e=>{
+ e.preventDefault();
+ const saleDateValue=document.getElementById("saleDate").value;
+ const productName=document.getElementById("saleProduct").value.trim();
+ const categoryValue=document.getElementById("saleCategory").value;
+ const regionValue=document.getElementById("saleRegion").value;
+ const quantity=Number(document.getElementById("saleQuantity").value);
+ const unitPrice=Number(document.getElementById("salePrice").value);
+ if(!saleDateValue||!productName||!Number.isInteger(quantity)||quantity<1||!Number.isFinite(unitPrice)||unitPrice<=0){
+  document.getElementById("formMessage").style.color="#d34b55";
+  document.getElementById("formMessage").textContent="Please enter valid sale details.";
+  return;
+ }
+ const dateValue=new Date(saleDateValue+"T12:00:00");
+ const newRecord={date:dateValue,id:"MAN-"+Date.now(),product:productName,category:categoryValue,region:regionValue,quantity,sales:quantity*unitPrice};
+ rows.push(newRecord);
+ // Keep filters aligned with the newly entered transaction.
+ document.getElementById("period").value="all";
+ document.getElementById("region").value="all";
+ document.getElementById("category").value="all";
+ refreshOptions();
+ update();
+ document.getElementById("formMessage").style.color="#15946e";
+ document.getElementById("formMessage").textContent=`Added successfully: ${money(newRecord.sales)} sales recorded.`;
+ document.getElementById("salesForm").reset();
+ dateInput.value=new Date().toISOString().slice(0,10);
+ document.getElementById("saleQuantity").value=1;
+ updateCalculatedSales();
+});
+
+refreshOptions();update();
+</script>
+</body></html>
